@@ -1,6 +1,11 @@
 # HLS Modernization Intelligence Hub — development starter kit
 Version 0.1.0 | 2026-12-18 | Synthetic-only development baseline
 
+## Live synthetic demo
+https://nagversion3-tech.github.io/
+
+The public GitHub Pages build uses synthetic fallback fixtures and does not expose the local FastAPI database or any real customer data.
+
 A local-first reference implementation for a proposed internal HLS CSA hub. The first release reconciles monthly SQL Software Assurance (SA) reclass potential and realized reclass at TPID level. The second workstream tracks account execution and organizes enablement guidance. This is not an official Microsoft finance system or a production deployment.
 
 The prototype is aligned with the proposed SQL Modernization Initiative and Madhu-led program context. Initiative ownership and thresholds remain unapproved until the owners confirm them.
