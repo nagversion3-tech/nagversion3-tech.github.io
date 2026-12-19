@@ -1,0 +1,15 @@
+{
+  "version": "synthetic-v1",
+  "routes": {
+    "ARC_EE": "ARC",
+    "ARC_SE": "ARC",
+    "AZURE_IAAS_EE": "AHB",
+    "AZURE_IAAS_SE": "AHB",
+    "AZURE_SQLDB_SE": "AHB",
+    "WINDOWS_RECLASS": "EXCLUDED",
+    "ORDINARY_AHB": "EXCLUDED",
+    "COMPUTE": "EXCLUDED",
+    "PAYG": "EXCLUDED",
+    "ESU": "EXCLUDED"
+  }
+}

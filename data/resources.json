@@ -1,0 +1,6 @@
+[
+ {"id":"RES-01","title":"SQL reclass methodology","audience":"CSA / data steward","purpose":"Review confirmed and pending rules","path":"docs/reconciliation.md","status":"Included in kit"},
+ {"id":"RES-02","title":"ArcBox legacy guest lab","audience":"Infra / Data CSA","purpose":"Build approved demo with legacy OS and SQL","path":"arcbox/SPEC.md","status":"Specification only"},
+ {"id":"RES-03","title":"Customer enablement deck","audience":"CSA / DBA","purpose":"Explain eligible benefits and modernization pathways","path":null,"status":"Awaiting approved SharePoint link"},
+ {"id":"RES-04","title":"Recorded training and quickstart","audience":"HLS champions","purpose":"Onboarding and escalation guidance","path":null,"status":"Awaiting approved SharePoint link"}
+]

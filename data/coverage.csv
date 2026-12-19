@@ -1,0 +1,10 @@
+tpid,period,arc_complete,ahb_complete
+DEMO-001,2026-10,true,true
+DEMO-001,2026-11,true,true
+DEMO-002,2026-11,true,true
+DEMO-003,2026-11,true,true
+DEMO-004,2026-11,true,true
+DEMO-005,2026-11,true,false
+DEMO-006,2026-11,true,true
+DEMO-007,2026-11,true,true
+DEMO-008,2026-11,true,true

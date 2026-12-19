@@ -1,0 +1,759 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HLS Modernization Intelligence Hub \u2014 synthetic demo",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/periods": {
+      "get": {
+        "summary": "Periods",
+        "operationId": "periods_api_periods_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Periods Api Periods Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts": {
+      "get": {
+        "summary": "Accounts",
+        "operationId": "accounts_api_accounts_get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOut"
+                  },
+                  "title": "Response Accounts Api Accounts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/summary": {
+      "get": {
+        "summary": "Summary",
+        "operationId": "summary_api_summary_get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/engagements": {
+      "get": {
+        "summary": "Engagements",
+        "operationId": "engagements_api_engagements_get",
+        "parameters": [
+          {
+            "name": "tpid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO-[0-9]{3}$",
+              "title": "Tpid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EngagementOut"
+                  },
+                  "title": "Response Engagements Api Engagements Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add Engagement",
+        "operationId": "add_engagement_api_engagements_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EngagementIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resources": {
+      "get": {
+        "summary": "Resources",
+        "operationId": "resources_api_resources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResourceOut"
+                  },
+                  "type": "array",
+                  "title": "Response Resources Api Resources Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountOut": {
+        "properties": {
+          "tpid": {
+            "type": "string",
+            "title": "Tpid"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "territory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Territory"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "potential_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Cents"
+          },
+          "observed_arc_cents": {
+            "type": "integer",
+            "title": "Observed Arc Cents"
+          },
+          "observed_ahb_cents": {
+            "type": "integer",
+            "title": "Observed Ahb Cents"
+          },
+          "arc_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arc Cents"
+          },
+          "ahb_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahb Cents"
+          },
+          "captured_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured Cents"
+          },
+          "signed_gap_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Gap Cents"
+          },
+          "ranking_gap_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranking Gap Cents"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETE",
+              "BLOCKED"
+            ],
+            "title": "Status"
+          },
+          "exceptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exceptions"
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "Connect",
+              "Grow",
+              "Protect",
+              "Review",
+              "Unknown"
+            ],
+            "title": "Segment"
+          },
+          "overcapture": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overcapture"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tpid",
+          "period",
+          "territory",
+          "currency",
+          "rule_version",
+          "potential_cents",
+          "observed_arc_cents",
+          "observed_ahb_cents",
+          "arc_cents",
+          "ahb_cents",
+          "captured_cents",
+          "signed_gap_cents",
+          "ranking_gap_cents",
+          "status",
+          "exceptions",
+          "segment",
+          "overcapture"
+        ],
+        "title": "AccountOut"
+      },
+      "EngagementIn": {
+        "properties": {
+          "tpid": {
+            "type": "string",
+            "pattern": "^DEMO-[0-9]{3}$",
+            "title": "Tpid"
+          },
+          "workstream": {
+            "type": "string",
+            "enum": [
+              "SQL_RECLASS",
+              "WINDOWS_ESU",
+              "SQL_ESU",
+              "MODERNIZATION",
+              "CUSTOMER_VALUE"
+            ],
+            "title": "Workstream"
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DISCOVERY",
+              "ENGAGED",
+              "BLOCKED",
+              "CUSTOMER_DECLINED",
+              "PLANNED",
+              "DELIVERED"
+            ],
+            "title": "Status"
+          },
+          "blocker": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Blocker",
+            "default": ""
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Next Action"
+          },
+          "milestone_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^DEMO-MS-[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tpid",
+          "workstream",
+          "owner",
+          "status",
+          "next_action"
+        ],
+        "title": "EngagementIn"
+      },
+      "EngagementOut": {
+        "properties": {
+          "tpid": {
+            "type": "string",
+            "pattern": "^DEMO-[0-9]{3}$",
+            "title": "Tpid"
+          },
+          "workstream": {
+            "type": "string",
+            "enum": [
+              "SQL_RECLASS",
+              "WINDOWS_ESU",
+              "SQL_ESU",
+              "MODERNIZATION",
+              "CUSTOMER_VALUE"
+            ],
+            "title": "Workstream"
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DISCOVERY",
+              "ENGAGED",
+              "BLOCKED",
+              "CUSTOMER_DECLINED",
+              "PLANNED",
+              "DELIVERED"
+            ],
+            "title": "Status"
+          },
+          "blocker": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Blocker",
+            "default": ""
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Next Action"
+          },
+          "milestone_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^DEMO-MS-[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Ref"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tpid",
+          "workstream",
+          "owner",
+          "status",
+          "next_action",
+          "id",
+          "created_at"
+        ],
+        "title": "EngagementOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ResourceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "audience": {
+            "type": "string",
+            "title": "Audience"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "audience",
+          "purpose",
+          "path",
+          "status"
+        ],
+        "title": "ResourceOut"
+      },
+      "SummaryOut": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "accounts": {
+            "type": "integer",
+            "title": "Accounts"
+          },
+          "complete_accounts": {
+            "type": "integer",
+            "title": "Complete Accounts"
+          },
+          "blocked_accounts": {
+            "type": "integer",
+            "title": "Blocked Accounts"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency"
+          },
+          "potential_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Cents"
+          },
+          "arc_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arc Cents"
+          },
+          "ahb_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahb Cents"
+          },
+          "captured_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured Cents"
+          },
+          "signed_gap_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Gap Cents"
+          },
+          "ranking_gap_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranking Gap Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "accounts",
+          "complete_accounts",
+          "blocked_accounts",
+          "currency",
+          "potential_cents",
+          "arc_cents",
+          "ahb_cents",
+          "captured_cents",
+          "signed_gap_cents",
+          "ranking_gap_cents"
+        ],
+        "title": "SummaryOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

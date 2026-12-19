@@ -1,0 +1,23 @@
+-- Proposed relational model, SQLite-compatible design reference.
+-- Runtime prototype uses only app/main.py engagement table, not this full schema.
+PRAGMA foreign_keys=ON;
+CREATE TABLE account (tpid TEXT PRIMARY KEY, alias TEXT, license_model TEXT NOT NULL);
+CREATE TABLE account_scope (tpid TEXT NOT NULL REFERENCES account(tpid), principal_id TEXT NOT NULL, role TEXT NOT NULL, effective_from TEXT NOT NULL, effective_to TEXT, PRIMARY KEY(tpid,principal_id,role,effective_from));
+CREATE TABLE fiscal_period (period_id TEXT PRIMARY KEY, starts_on TEXT NOT NULL, ends_on TEXT NOT NULL, closed INTEGER NOT NULL CHECK(closed IN (0,1)));
+CREATE TABLE source_batch (batch_id TEXT PRIMARY KEY, source TEXT NOT NULL, period_id TEXT NOT NULL REFERENCES fiscal_period(period_id), extract_utc TEXT NOT NULL, source_version TEXT NOT NULL, sha256 TEXT NOT NULL, currency TEXT NOT NULL CHECK(currency='USD'), status TEXT NOT NULL, certifier TEXT, certified_at TEXT, storage_ref TEXT, UNIQUE(source,period_id,sha256));
+CREATE TABLE potential_fact (batch_id TEXT NOT NULL REFERENCES source_batch(batch_id), tpid TEXT NOT NULL REFERENCES account(tpid), period_id TEXT NOT NULL REFERENCES fiscal_period(period_id), amount_cents INTEGER NOT NULL CHECK(amount_cents>=0), source_measure TEXT NOT NULL, PRIMARY KEY(batch_id,tpid,period_id));
+CREATE TABLE actual_fact (batch_id TEXT NOT NULL REFERENCES source_batch(batch_id), upstream_id TEXT NOT NULL, tpid TEXT NOT NULL REFERENCES account(tpid), period_id TEXT NOT NULL REFERENCES fiscal_period(period_id), hierarchy_key TEXT NOT NULL, amount_cents INTEGER NOT NULL, PRIMARY KEY(batch_id,upstream_id));
+CREATE TABLE coverage_fact (batch_id TEXT NOT NULL REFERENCES source_batch(batch_id), tpid TEXT NOT NULL REFERENCES account(tpid), period_id TEXT NOT NULL REFERENCES fiscal_period(period_id), route TEXT NOT NULL CHECK(route IN ('ARC','AHB')), completeness TEXT NOT NULL CHECK(completeness IN ('COMPLETE','INCOMPLETE','UNKNOWN')), reason TEXT, PRIMARY KEY(batch_id,tpid,period_id,route));
+CREATE TABLE rule_version (version_id TEXT PRIMARY KEY, effective_from TEXT NOT NULL, approved_by TEXT, approved_at TEXT, status TEXT NOT NULL);
+CREATE TABLE meter_mapping (version_id TEXT NOT NULL REFERENCES rule_version(version_id), source TEXT NOT NULL, hierarchy_key TEXT NOT NULL, route TEXT NOT NULL CHECK(route IN ('ARC','AHB','EXCLUDED')), PRIMARY KEY(version_id,source,hierarchy_key));
+CREATE TABLE snapshot (snapshot_id TEXT PRIMARY KEY, period_id TEXT NOT NULL REFERENCES fiscal_period(period_id), version_id TEXT NOT NULL REFERENCES rule_version(version_id), status TEXT NOT NULL, created_at TEXT NOT NULL, published_at TEXT, published_by TEXT);
+CREATE TABLE snapshot_batch (snapshot_id TEXT NOT NULL REFERENCES snapshot(snapshot_id), batch_id TEXT NOT NULL REFERENCES source_batch(batch_id), PRIMARY KEY(snapshot_id,batch_id));
+CREATE TABLE reconciliation (snapshot_id TEXT NOT NULL REFERENCES snapshot(snapshot_id), tpid TEXT NOT NULL REFERENCES account(tpid), potential_cents INTEGER, arc_cents INTEGER, ahb_cents INTEGER, captured_cents INTEGER, signed_gap_cents INTEGER, ranking_gap_cents INTEGER CHECK(ranking_gap_cents>=0), status TEXT NOT NULL CHECK(status IN ('COMPLETE','BLOCKED')), segment TEXT NOT NULL, PRIMARY KEY(snapshot_id,tpid), CHECK(status!='BLOCKED' OR (captured_cents IS NULL AND signed_gap_cents IS NULL)));
+CREATE TABLE exception (exception_id TEXT PRIMARY KEY, snapshot_id TEXT NOT NULL, tpid TEXT NOT NULL, code TEXT NOT NULL, state TEXT NOT NULL, owner_id TEXT, reason TEXT, FOREIGN KEY(snapshot_id,tpid) REFERENCES reconciliation(snapshot_id,tpid));
+CREATE TABLE engagement_event (event_id TEXT PRIMARY KEY, tpid TEXT NOT NULL REFERENCES account(tpid), actor_id TEXT NOT NULL, csa_owner TEXT, specialist_ref TEXT, customer_decision TEXT, workstream TEXT NOT NULL, status TEXT NOT NULL, blocker_code TEXT, summary TEXT, next_action TEXT, due_at TEXT, opportunity_ref TEXT, milestone_ref TEXT, caf_status TEXT, created_at TEXT NOT NULL);
+CREATE TABLE resource_link (resource_id TEXT PRIMARY KEY, title TEXT NOT NULL, audience TEXT NOT NULL, owner_id TEXT, approved_url TEXT, reviewed_at TEXT, state TEXT NOT NULL);
+CREATE TABLE audit_event (audit_id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, action TEXT NOT NULL, object_ref TEXT NOT NULL, reason TEXT, occurred_at TEXT NOT NULL, correlation_id TEXT NOT NULL);
+CREATE INDEX idx_recon_tpid ON reconciliation(tpid);
+CREATE INDEX idx_engagement_account ON engagement_event(tpid,created_at);
+-- Production migrations must add RBAC enforcement, immutable published snapshots,
+-- append-only audit, validation across period/batch consistency, and retention policy.

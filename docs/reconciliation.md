@@ -1,0 +1,27 @@
+# Revenue reconciliation rules (draft rulebook)
+**Scope:** internal opportunity sizing and realized-reclass reconciliation, not customer billing, GAAP revenue or seller compensation. No rates encoded. Based on Dec 2026 meetings and the supplied Nov 2024 Field FAQ, Q18–39; verify current policy with finance/licensing owner. Historical FAQ is internal; do not redistribute it.
+## R01–R12
+1. Potential P = published monthly account-level SA revenue available as ADS (LCM in USD) from the authorized ADS Accelerate source. Use exact source field after confirmation. Never derive from core count or price. Annual values must be rejected until official period conversion is certified.
+2. Capture A = signed sum of approved Arc SQL SA reclass meter rows; B = signed sum of approved Azure SQL AHB SA reclass meter rows. Combine both, not an intersection of report filters. Source hierarchy mappings are versioned and exact.
+3. Join by TPID as text + fiscal period, with source snapshot/version and USD cents. Validate reporting currency, period grain, legal account alignment and source freshness. No name joins, mixed months, annual/monthly mixing or implicit FX.
+4. Use stable source event ID scoped to actual feed. Identical repeats are deduplicated. Conflicting duplicate IDs fail closed; corrections must use governed revised batch or adjustment record, not overwrite. Negative actual adjustments remain signed.
+5. Never interpret missing row as zero absent explicit certified coverage. Both Arc and AHB must have a complete feed for that account-period. Missing potential, incomplete coverage, unresolved meter or unsupported currency blocks publishing the row's capture/gap. Partial observed amounts remain diagnostic only.
+6. Captured = A+B; signed gap = P-captured; nonnegative ranking gap = max(0, signed gap); preserve overcapture and adjustment flags. If P=0, ratio null. No hard cap on recognized records. Do not call gap achievable or incremental revenue.
+7. Exclude Windows SA, SQL PAYG, ESU, ordinary AHB, compute and other nonreclass revenue even if a label includes AHB. Report PAYG, ESU separately and only with authorized feeds. Unknown paths go to exception; no substring matching.
+8. Historical eligibility guidance: eligible production core-based SQL with active SA and applicable agreement; exclusions include Server/CAL, SPLA and specified education agreements, nonproduction editions/benefits, no active SA, passive HA/DR exempt usage. Arc machine registration plus SQL extension, appropriate SA-covered setting (historically Paid/L+SA) and actual emitted eligible meters. Azure native/VM paths may have distinct rules. This is diagnostic guidance, not a computed entitlement. Verify current terms, portal labels and customer rights with licensing owner.
+9. Host connected != SQL onboarded != eligible metering. Temporary outages, extension state and licensing flags may affect capture. Do not predict automatically. No retroactive reconstruction of lost meter data; use official adjustments if actually reported. Partial-month capture comes from observed meters; don't prorate using guessed daily rate.
+10. Segments: proposed proxy while awaiting thresholds: unknown if blocked; Protect if validated PAYG-only (no SA balance) or positive potential fully captured; Connect if positive P and capture <=0; Grow if 0<captured<P; no potential = Review (unless validated PAYG-only). Exposure does not prove customer Arc status; confirm with inventory and CSA. Low-but-nonzero thresholds remain TBD.
+11. Monthly movement = comparable certified current capture minus prior capture for same TPID and rule/currency semantics. Separate source revisions, cohort changes, ESU/PAYG. Missing month is not zero. Initiative attribution needs engagement evidence and review, not correlation alone.
+12. Optional sensitivity later: user-supplied fraction of remaining eligible potential, with labeled assumptions, not inferred finance rate. No production forecast without approval.
+## Raw report mapping candidates — NOT activated in demo
+| Route | Meeting observation | Validation |
+|---|---|---|
+| Arc | SL2 Azure Arc Enabled Databases; SL4 Azure Arc-enabled SQL Server - Arc-enabled servers; SL5 EE / SE - AHB SA Reclass | Confirm exact canonical IDs and both editions with owner. |
+| Azure | SL4 SQL Server Azure Hybrid Benefit SA Reclass - SQL on IaaS - EE / SE; SQL DB - SE | Confirm all SL hierarchy fields, exact labels and coverage. |
+| Azure other | SQL DB EE, MI, AVS or new services | Pending positive confirmation; never guess. |
+| Excluded | Windows reclass, PAYG, ESU, generic AHB and compute | Separate source categories. |
+Demo uses synthetic canonical codes in data/meter-map.json, not production filter mappings. Steward must certify exact raw-to-canonical table with version/effective period. Unknown raw paths quarantine affected account (or batch if scope unknown).
+## Sanity checks (fabricated)
+P=10000.00, A=4000.00, B=2500.00 => captured 6500.00, signed gap 3500.00. If AHB feed missing, captured and gap unknown. If captured 11000.00, signed gap -1000.00, ranking gap 0. Currency amounts in API are integer cents.
+## Owner review
+Confirm source measure definitions, mapping, coverage, exact period labels, credit adjustments, fiscal date mapping, renewal/PAYG conversion, overlapping attribution, cross-tenant TPID, zero vs missing, potential revisions, SL taxonomy and accepted variance tolerance. No invented financial rates.
